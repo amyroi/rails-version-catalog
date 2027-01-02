@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdoptionReadiness } from "@/components/feature-detail/AdoptionReadiness";
 import { CodeConfigDiff } from "@/components/feature-detail/CodeConfigDiff";
@@ -15,9 +16,16 @@ type FeatureDetailPageProps = {
     slug: string;
   }>;
   searchParams: Promise<{
-    compare?: string;
+    compare?: string | string[];
   }>;
 };
+
+export async function generateMetadata({ params }: FeatureDetailPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const feature = await fetchFeature(slug);
+
+  return { title: feature?.title ?? "機能が見つかりません" };
+}
 
 export default async function FeatureDetailPage({ params, searchParams }: FeatureDetailPageProps) {
   const [{ slug }, { compare }] = await Promise.all([params, searchParams]);

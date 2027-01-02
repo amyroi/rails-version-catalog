@@ -10,15 +10,15 @@ export function UpgradeNotes({ feature, versions }: UpgradeNotesProps) {
     <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">Upgrade notes</p>
-          <h2 className="mt-1 text-xl font-semibold text-slate-900">What to check before upgrading</h2>
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">移行時の注意</p>
+          <h2 className="mt-1 text-xl font-semibold text-slate-900">更新前に確認すること</h2>
         </div>
         <p className="max-w-2xl text-sm leading-6 text-slate-600">
-          This section keeps migration guidance separate from the comparison matrix so the upgrade path is easier to scan.
+          更新時に確認する項目を、バージョン別にまとめます。
         </p>
       </div>
 
-      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))]">
+      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
         {versions.map((version) => {
           const notes = feature.upgradeNotesByVersion[version.key] ?? [];
           const summary = feature.notesByVersion[version.key];
@@ -33,7 +33,7 @@ export function UpgradeNotes({ feature, versions }: UpgradeNotesProps) {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-sm text-slate-500">No upgrade notes are configured yet.</p>
+                <p className="mt-3 text-sm text-slate-500">移行時の注意は未登録です。</p>
               )}
               {summary ? (
                 <p className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 text-sm leading-6 text-slate-700">{summary}</p>

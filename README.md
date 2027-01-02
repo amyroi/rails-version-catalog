@@ -72,45 +72,27 @@ Rails version 差分と default stack changes を、実際の Rails app 上で�
 
 ## Frontend architecture 🧭
 
-この repo は移行期間中、Rails と Next.js を並べて動かします。
+Rails と Next.js を並べて動かします。
 
-- Rails
-  - 既存の Rails app / interactive demo / catalog API を担当
-  - live demo はこの段階では Rails 側に残す
-- Next.js frontend
-  - catalog browsing UI を担当
-  - Rails API から catalog data を取得する
-  - App Router / Server Components を基本にする
+- Rails: 操作デモと catalog API を担当
+- Next.js: カタログの閲覧画面を担当。App Router / Server Components を基本にし、Rails の API からデータを取得
 
-### Next.js page map
+### ページ構成
 
-- `/`
-  - version summary と feature overview
-- `/features`
-  - feature 一覧と compare version selector
-- `/features/[slug]`
-  - feature detail、comparison matrix、adoption readiness、code/config diff、live demo placeholder、upgrade notes
+- `/`（概要）: 比較対象のバージョンと機能の紹介
+- `/features`（機能一覧）: 比較するバージョンの選択、操作デモ、設定・標準構成の比較
+- `/features/[slug]`（機能の詳細）: 概要、バージョン別の比較、採用の判断、コード・設定の比較、操作デモ（Rails アプリへのリンク）、移行時の注意。採用の判断と操作デモは、対象の機能だけに表示
 
-### Frontend environment variables
+### 環境変数
 
-```bash
-cp frontend/.env.local.example frontend/.env.local
-```
+Next.js が使う Rails の URL は `frontend/.env.local` だけで設定します。
 
-- `RAILS_API_URL`
-  - Next.js server-side fetch 用
-  - browser には公開しない前提
-  - local default は `http://127.0.0.1:3100`
-- `NEXT_PUBLIC_RAILS_URL`
-  - browser-visible な Rails demo link 用
-  - `NEXT_PUBLIC_` prefix のため client 側にも公開される
-  - local default は `http://127.0.0.1:3100`
-
-通常の local development では `bin/dev` が Rails と Next.js をまとめて起動します。
-`bin/dev` は `.env.example` の `APP_PORT=3100` を Rails port として使い、Next.js からの API fetch も同じ Rails port に向けます。
-Next.js は一部環境の file watcher 問題を避けるため、`npm run dev:polling --prefix frontend` 相当で起動します。
+- `RAILS_API_URL`: Next.js の server が API からデータを取得する URL
+- `NEXT_PUBLIC_RAILS_URL`: 「操作デモ」のリンク先。`NEXT_PUBLIC_` で始まる値は browser にも公開されるため、秘密情報は入れない
 
 ## Local setup
+
+Node.js 20.9 以上が必要です。
 
 ### Option A: project-local Docker PostgreSQL
 
@@ -119,6 +101,7 @@ cp .env.example .env
 cp frontend/.env.local.example frontend/.env.local
 docker compose up -d db
 
+bundle install
 npm install --prefix frontend
 bin/rails db:prepare
 bin/rails db:seed
@@ -126,7 +109,6 @@ bin/rails tailwindcss:build
 bin/dev
 ```
 
-`bin/dev` は `web` / `jobs` / `next` を起動します。  
 `bin/dev` は `.env` を自動読込します。
 
 > Note:
@@ -143,14 +125,23 @@ npm install --prefix frontend
 cp frontend/.env.local.example frontend/.env.local
 export PGUSER=your_postgres_user
 export PGPASSWORD=your_postgres_password
+export APP_PORT=3100
 bin/rails db:prepare
 bin/rails db:seed
 bin/rails tailwindcss:build
 bin/dev
 ```
 
-`bin/dev` は `web` / `jobs` / `next` を起動します。  
 外部 DB を使う場合は、必要な環境変数を shell 側で export してください。
+
+### 起動後に開く URL
+
+`bin/dev` は Rails（`web`）、job worker（`jobs`）、Next.js（`next`）をまとめて起動します。
+
+- Next.js（カタログの閲覧）: http://localhost:3001
+- Rails（操作デモ・API）: http://127.0.0.1:3100
+
+Rails のポートを変える場合は、`APP_PORT`（Option A は `.env`、Option B は `export`）と `frontend/.env.local` の 2 つの URL を同じポートに揃えます。
 
 ## Demo account
 
@@ -169,9 +160,9 @@ bin/dev
 
 大きな 2カラム UI 改修をせず、**YAML data の追加**を中心に広げる前提です。
 
-## Updating frontend API types
+## Frontend の API 型を更新する
 
-When catalog API response shapes change, update the TypeScript types in `frontend/lib/types.ts` and the fetch helpers in `frontend/lib/api.ts` together.
+catalog API のレスポンス形式を変えたら `frontend/lib/types.ts` の型も更新します。endpoint を変えた場合は `frontend/lib/api.ts` も更新します。
 
 ## Sources
 

@@ -118,7 +118,7 @@ export default async function Home() {
               <h2 className="text-xl font-semibold text-slate-900">Interactive demos</h2>
               <p className="mt-1 text-sm text-slate-600">現在の Rails runtime 上で、実際に操作して挙動を確認できるデモです。</p>
             </div>
-            <span className="text-sm text-slate-500">{features.runtimeDemos.length} cards</span>
+            <span className="shrink-0 text-sm text-slate-500">{features.runtimeDemos.length} cards</span>
           </div>
 
           <div className="space-y-4">
@@ -134,7 +134,7 @@ export default async function Home() {
               <h2 className="text-xl font-semibold text-slate-900">Config / platform differences</h2>
               <p className="mt-1 text-sm text-slate-600">{versionHeading} の設定・標準構成・運用差分を比較するカードです。</p>
             </div>
-            <span className="text-sm text-slate-500">{features.comparisonCards.length} cards</span>
+            <span className="shrink-0 text-sm text-slate-500">{features.comparisonCards.length} cards</span>
           </div>
 
           <div className="space-y-4">

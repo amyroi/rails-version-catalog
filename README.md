@@ -63,27 +63,52 @@ Rails version 差分と default stack changes を、実際の Rails app 上で�
 - Rails 8.1.4
 - PostgreSQL
 - Hotwire + Tailwind CSS
+- Next.js 15 + TypeScript
 - Solid Queue / Solid Cable / Solid Cache
 - RSpec
 
 > 補足: app runtime は現在この repo の Rails version で動いています。  
 > 比較データは **Rails 7.0 / 8.0 / 8.1.4** の公式情報を基準に整理しています。
 
+## Frontend architecture 🧭
+
+Rails と Next.js を並べて動かします。
+
+- Rails: 操作デモと catalog API を担当
+- Next.js: カタログの閲覧画面を担当。App Router / Server Components を基本にし、Rails の API からデータを取得
+
+### ページ構成
+
+- `/`（概要）: 比較対象のバージョンと機能の紹介
+- `/features`（機能一覧）: 比較するバージョンの選択、操作デモ、設定・標準構成の比較
+- `/features/[slug]`（機能の詳細）: 概要、バージョン別の比較、採用の判断、コード・設定の比較、操作デモ（Rails アプリへのリンク）、移行時の注意。採用の判断と操作デモは、対象の機能だけに表示
+
+### 環境変数
+
+Next.js が使う Rails の URL は `frontend/.env.local` だけで設定します。
+
+- `RAILS_API_URL`: Next.js の server が API からデータを取得する URL
+- `NEXT_PUBLIC_RAILS_URL`: 「操作デモ」のリンク先。`NEXT_PUBLIC_` で始まる値は browser にも公開されるため、秘密情報は入れない
+
 ## Local setup
+
+Node.js 20.9 以上が必要です。
 
 ### Option A: project-local Docker PostgreSQL
 
 ```bash
 cp .env.example .env
+cp frontend/.env.local.example frontend/.env.local
 docker compose up -d db
 
+bundle install
+npm install --prefix frontend
 bin/rails db:prepare
 bin/rails db:seed
 bin/rails tailwindcss:build
 bin/dev
 ```
 
-`bin/dev` は `web` / `jobs` を起動します。  
 `bin/dev` は `.env` を自動読込します。
 
 > Note:
@@ -96,16 +121,27 @@ bin/dev
 
 ```bash
 bundle install
+npm install --prefix frontend
+cp frontend/.env.local.example frontend/.env.local
 export PGUSER=your_postgres_user
 export PGPASSWORD=your_postgres_password
+export APP_PORT=3100
 bin/rails db:prepare
 bin/rails db:seed
 bin/rails tailwindcss:build
 bin/dev
 ```
 
-`bin/dev` は `web` / `jobs` を起動します。  
 外部 DB を使う場合は、必要な環境変数を shell 側で export してください。
+
+### 起動後に開く URL
+
+`bin/dev` は Rails（`web`）、job worker（`jobs`）、Next.js（`next`）をまとめて起動します。
+
+- Next.js（カタログの閲覧）: http://localhost:3001
+- Rails（操作デモ・API）: http://127.0.0.1:3100
+
+Rails のポートを変える場合は、`APP_PORT`（Option A は `.env`、Option B は `export`）と `frontend/.env.local` の 2 つの URL を同じポートに揃えます。
 
 ## Demo account
 
@@ -123,6 +159,10 @@ bin/dev
    - schema validation と画面回帰を確認
 
 大きな 2カラム UI 改修をせず、**YAML data の追加**を中心に広げる前提です。
+
+## Frontend の API 型を更新する
+
+catalog API のレスポンス形式を変えたら `frontend/lib/types.ts` の型も更新します。endpoint を変えた場合は `frontend/lib/api.ts` も更新します。
 
 ## Sources
 

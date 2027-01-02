@@ -31,7 +31,7 @@ function FeaturePreviewCard({
     <article className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
       <div className="flex flex-col items-start gap-4 sm:flex-row sm:justify-between">
         <div className="min-w-0">
-          <FeatureBadge demoType={feature.demoType} category={feature.category} />
+          <FeatureBadge demoType={feature.demoType} />
           <h3 className="mt-3 text-lg font-semibold text-slate-900">{feature.title}</h3>
           <p className="mt-2 text-sm leading-6 text-slate-600">{feature.summary}</p>
           <div className="mt-3 flex flex-wrap gap-2">
